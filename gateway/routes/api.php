@@ -4,16 +4,20 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Http\Request;
 
+$normalizeUrl = fn (string $url): string => str_starts_with($url, 'http://') || str_starts_with($url, 'https://')
+    ? rtrim($url, '/')
+    : 'http://' . rtrim($url, '/');
+
+$projectUrl = $normalizeUrl(env('PROJECT_SERVICE_URL', 'http://project-service:8000'));
+
 /*
 |--------------------------------------------------------------------------
 | PROJECT SERVICE - CATEGORIES
 |--------------------------------------------------------------------------
 */
 
-Route::get('/project/categories', function () {
-    return Http::get(
-        'http://project-service:8000/api/categories'
-    )->json();
+Route::get('/project/categories', function () use ($projectUrl) {
+    return Http::get("$projectUrl/api/categories")->json();
 });
 
 /*
@@ -22,34 +26,24 @@ Route::get('/project/categories', function () {
 |--------------------------------------------------------------------------
 */
 
-Route::get('/project/menus', function () {
-    return Http::get(
-        'http://project-service:8000/api/menus'
-    )->json();
+Route::get('/project/menus', function () use ($projectUrl) {
+    return Http::get("$projectUrl/api/menus")->json();
 });
 
-Route::post('/project/menus', function (Request $request) {
+Route::post('/project/menus', function (Request $request) use ($projectUrl) {
     return Http::acceptJson()
-        ->post(
-            'http://project-service:8000/api/menus',
-            $request->all()
-        )
+        ->post("$projectUrl/api/menus", $request->all())
         ->json();
 });
 
-Route::put('/project/menus/{id}', function (Request $request, $id) {
+Route::put('/project/menus/{id}', function (Request $request, $id) use ($projectUrl) {
     return Http::acceptJson()
-        ->put(
-            "http://project-service:8000/api/menus/$id",
-            $request->all()
-        )
+        ->put("$projectUrl/api/menus/$id", $request->all())
         ->json();
 });
 
-Route::delete('/project/menus/{id}', function ($id) {
-    return Http::delete(
-        "http://project-service:8000/api/menus/$id"
-    )->json();
+Route::delete('/project/menus/{id}', function ($id) use ($projectUrl) {
+    return Http::delete("$projectUrl/api/menus/$id")->json();
 });
 
 /*
@@ -58,32 +52,22 @@ Route::delete('/project/menus/{id}', function ($id) {
 |--------------------------------------------------------------------------
 */
 
-Route::get('/project/recipes', function () {
-    return Http::get(
-        'http://project-service:8000/api/recipes'
-    )->json();
+Route::get('/project/recipes', function () use ($projectUrl) {
+    return Http::get("$projectUrl/api/recipes")->json();
 });
 
-Route::post('/project/recipes', function (Request $request) {
+Route::post('/project/recipes', function (Request $request) use ($projectUrl) {
     return Http::acceptJson()
-        ->post(
-            'http://project-service:8000/api/recipes',
-            $request->all()
-        )
+        ->post("$projectUrl/api/recipes", $request->all())
         ->json();
 });
 
-Route::put('/project/recipes/{id}', function (Request $request, $id) {
+Route::put('/project/recipes/{id}', function (Request $request, $id) use ($projectUrl) {
     return Http::acceptJson()
-        ->put(
-            "http://project-service:8000/api/recipes/$id",
-            $request->all()
-        )
+        ->put("$projectUrl/api/recipes/$id", $request->all())
         ->json();
 });
 
-Route::delete('/project/recipes/{id}', function ($id) {
-    return Http::delete(
-        "http://project-service:8000/api/recipes/$id"
-    )->json();
+Route::delete('/project/recipes/{id}', function ($id) use ($projectUrl) {
+    return Http::delete("$projectUrl/api/recipes/$id")->json();
 });

@@ -1,0 +1,54 @@
+services:
+  - type: web
+    name: atelier-rasa-auth
+    runtime: docker
+    plan: free
+    rootDir: auth-service
+    dockerfilePath: ./Dockerfile
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: false
+      - key: DB_CONNECTION
+        value: sqlite
+      - key: DB_DATABASE
+        value: /app/database/database.sqlite
+
+  - type: web
+    name: atelier-rasa-project
+    runtime: docker
+    plan: free
+    rootDir: project-service
+    dockerfilePath: ./Dockerfile
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: false
+      - key: DB_CONNECTION
+        value: sqlite
+      - key: DB_DATABASE
+        value: /app/database/database.sqlite
+
+  - type: web
+    name: atelier-rasa-gateway
+    runtime: docker
+    plan: free
+    rootDir: gateway
+    dockerfilePath: ./Dockerfile
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: false
+      - key: AUTH_SERVICE_URL
+        fromService:
+          type: web
+          name: atelier-rasa-auth
+          property: hostport
+      - key: PROJECT_SERVICE_URL
+        fromService:
+          type: web
+          name: atelier-rasa-project
+          property: hostport
