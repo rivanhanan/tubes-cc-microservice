@@ -84,7 +84,7 @@
                         <h1 class="mt-1 text-2xl font-extrabold text-stone-900 tracking-tight">Daftar Kategori</h1>
                         <p class="mt-1 text-sm text-stone-500">Kelola kategori hidangan untuk memudahkan pengelompokan katalog menu.</p>
                     </div>
-                    <button onclick="openAddModal()" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-stone-900 hover:bg-amber-700 text-white text-sm font-semibold shadow-xs transition-all duration-300 shrink-0">
+                    <button id="addCategoryBtn" onclick="openAddModal()" class="hidden inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-stone-900 hover:bg-amber-700 text-white text-sm font-semibold shadow-xs transition-all duration-300 shrink-0">
                         <span>+ Tambah Kategori</span>
                     </button>
                 </div>
@@ -134,6 +134,9 @@
         document.getElementById('sidebarUserRole').textContent = uRole;
         document.getElementById('sidebarAvatar').textContent = uName.charAt(0).toUpperCase();
         if (uRole !== 'ADMIN') document.getElementById('navDashboardLink').setAttribute('href', '/dashboard-user');
+        if (isAdminUser()) {
+            document.getElementById('addCategoryBtn').classList.remove('hidden');
+        }
 
         let editId = null;
         let categoriesData = [];
@@ -166,10 +169,11 @@
                     <div>
                         <div class="flex items-start justify-between gap-3">
                             <span class="px-3 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200/70 text-xs font-semibold">#${item.id}</span>
+                            ${isAdminUser() ? `
                             <div class="flex items-center gap-1">
                                 <button onclick="editCategory(${item.id})" class="p-2 rounded-lg text-stone-400 hover:text-amber-700 hover:bg-amber-50">Edit</button>
                                 <button onclick="deleteCategory(${item.id})" class="p-2 rounded-lg text-stone-400 hover:text-rose-600 hover:bg-rose-50">Hapus</button>
-                            </div>
+                            </div>` : ''}
                         </div>
                         <h3 class="mt-4 text-lg font-bold text-stone-900">${item.name}</h3>
                         <p class="mt-1.5 text-sm text-stone-500">${item.description || 'Tidak ada deskripsi.'}</p>

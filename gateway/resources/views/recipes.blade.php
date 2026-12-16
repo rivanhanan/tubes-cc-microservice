@@ -12,8 +12,8 @@
             <h1 class="mt-1 text-2xl font-extrabold text-stone-900 tracking-tight">Katalog Resep & Cara Memasak</h1>
             <p class="mt-1 text-sm text-stone-500">Jelajahi rincian bahan dan panduan langkah memasak untuk setiap sajian restoran.</p>
         </div>
-        <button onclick="openAddModal()"
-                class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-stone-900 hover:bg-amber-700 text-white text-sm font-semibold shadow-xs transition-all duration-300 shrink-0">
+        <button id="addRecipeBtn" onclick="openAddModal()"
+                class="hidden inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-stone-900 hover:bg-amber-700 text-white text-sm font-semibold shadow-xs transition-all duration-300 shrink-0">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
             <span>Tambah Resep</span>
         </button>
@@ -66,7 +66,7 @@
         </div>
 
         <div class="px-6 py-4 bg-stone-50 border-t border-stone-200/70 flex items-center justify-end gap-2.5 shrink-0">
-            <button id="detailEditBtn" class="px-4 py-2 rounded-xl bg-white border border-stone-200 hover:bg-stone-100 text-stone-800 text-xs font-semibold transition-colors">
+            <button id="detailEditBtn" class="hidden px-4 py-2 rounded-xl bg-white border border-stone-200 hover:bg-stone-100 text-stone-800 text-xs font-semibold transition-colors">
                 Edit Resep
             </button>
             <button onclick="closeDetailModal()" class="px-5 py-2 rounded-xl bg-stone-900 hover:bg-amber-700 text-white text-xs font-semibold transition-colors">
@@ -125,6 +125,10 @@
 let editId = null;
 let recipesData = [];
 let menusMap = {};
+if (isAdminUser()) {
+    document.getElementById('addRecipeBtn').classList.remove('hidden');
+    document.getElementById('detailEditBtn').classList.remove('hidden');
+}
 
 Promise.all([
     fetch('/project/menus').then(r => r.json()).catch(() => []),
@@ -187,6 +191,7 @@ function renderRecipes() {
                 <span class="absolute top-3.5 left-3.5 px-3 py-1 rounded-full bg-white/90 backdrop-blur-sm text-stone-900 text-[11px] font-bold shadow-xs">
                     ${ingredientsCount} Bahan Utama
                 </span>
+                ${isAdminUser() ? `
                 <div class="absolute top-3.5 right-3.5 flex gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity duration-200" onclick="event.stopPropagation()">
                     <button onclick="editRecipe(${item.id})" title="Edit" class="w-8 h-8 rounded-full bg-white/90 backdrop-blur-sm text-stone-700 hover:text-amber-700 flex items-center justify-center shadow-xs">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
@@ -194,7 +199,7 @@ function renderRecipes() {
                     <button onclick="deleteRecipe(${item.id})" title="Hapus" class="w-8 h-8 rounded-full bg-white/90 backdrop-blur-sm text-stone-700 hover:text-rose-600 flex items-center justify-center shadow-xs">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                     </button>
-                </div>
+                </div>` : ''}
             </div>
 
             <div class="p-5 flex-1 flex flex-col justify-between">

@@ -147,6 +147,11 @@
                 </div>
 
                 <div class="flex items-center gap-3">
+                    <button id="cartTopbarBtn" onclick="openCartDrawer()" class="hidden relative inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 text-xs sm:text-sm font-semibold transition-colors">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                        <span>Keranjang</span>
+                        <span class="cart-badge-count hidden px-1.5 py-0.5 rounded-full bg-stone-900 text-white text-[10px] font-bold">0</span>
+                    </button>
                     <span id="topbarRoleBadge" class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200/80">
                         USER
                     </span>
@@ -217,6 +222,117 @@
             }, 3200);
         }
 
+        function isAdminUser() {
+            return (localStorage.getItem('role') || '').toLowerCase() === 'admin';
+        }
+
+        function getCart() {
+            try { return JSON.parse(localStorage.getItem('atelier_cart') || '[]'); } catch (_) { return []; }
+        }
+        function saveCart(cart) {
+            localStorage.setItem('atelier_cart', JSON.stringify(cart));
+            updateCartBadge();
+        }
+        function addToCart(item) {
+            if (!item || !item.id) return;
+            const cart = getCart();
+            const existing = cart.find(c => c.id === item.id);
+            if (existing) existing.qty += 1;
+            else cart.push({ id: item.id, name: item.name, price: Number(item.price) || 0, image: item.image || 'Nasi-Goreng-Spesial.jpg', qty: 1 });
+            saveCart(cart);
+            showToast(`${item.name} ditambahkan ke keranjang!`, 'success');
+        }
+        function updateCartQty(id, delta) {
+            let cart = getCart();
+            const idx = cart.findIndex(c => c.id === id);
+            if (idx === -1) return;
+            cart[idx].qty += delta;
+            if (cart[idx].qty <= 0) cart.splice(idx, 1);
+            saveCart(cart);
+            renderCartDrawer();
+        }
+        function removeFromCart(id) {
+            saveCart(getCart().filter(c => c.id !== id));
+            renderCartDrawer();
+        }
+        function updateCartBadge() {
+            const count = getCart().reduce((sum, item) => sum + item.qty, 0);
+            document.querySelectorAll('.cart-badge-count').forEach(el => {
+                el.textContent = count;
+                el.classList.toggle('hidden', count === 0);
+            });
+        }
+        function openCartDrawer() {
+            let drawer = document.getElementById('cartDrawerRoot');
+            if (!drawer) {
+                drawer = document.createElement('div');
+                drawer.id = 'cartDrawerRoot';
+                drawer.className = 'fixed inset-0 z-[95] hidden';
+                drawer.innerHTML = `
+                    <div onclick="closeCartDrawer()" class="fixed inset-0 bg-stone-900/40 backdrop-blur-xs"></div>
+                    <div class="fixed inset-y-0 right-0 w-full max-w-md bg-white shadow-2xl border-l border-stone-200 flex flex-col z-10">
+                        <div class="h-16 px-6 border-b border-stone-100 flex items-center justify-between">
+                            <div><h3 class="font-bold text-stone-900 text-base">Keranjang Pesanan</h3><p class="text-[11px] text-stone-400">Atelier Rasa Dining Order</p></div>
+                            <button onclick="closeCartDrawer()" class="p-2 rounded-xl text-stone-400 hover:text-stone-700 hover:bg-stone-100">✕</button>
+                        </div>
+                        <div id="cartItemsList" class="flex-1 overflow-y-auto p-6 space-y-4"></div>
+                        <div class="p-6 border-t border-stone-100 bg-stone-50/70 space-y-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-stone-600 mb-1">Nomor Meja / Catatan Pesanan</label>
+                                <input id="cartOrderNote" type="text" placeholder="Contoh: Meja 04, tanpa pedas" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-stone-200 text-sm outline-none focus:border-amber-600">
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm font-medium text-stone-500">Total Pembayaran</span>
+                                <span id="cartTotalAmount" class="text-xl font-extrabold text-stone-900">Rp 0</span>
+                            </div>
+                            <button onclick="checkoutCart()" class="w-full py-3.5 rounded-xl bg-stone-900 hover:bg-amber-700 text-white text-sm font-semibold shadow-xs transition-colors">Pesan Sekarang</button>
+                        </div>
+                    </div>
+                `;
+                document.body.appendChild(drawer);
+            }
+            renderCartDrawer();
+            drawer.classList.remove('hidden');
+        }
+        function closeCartDrawer() { const d = document.getElementById('cartDrawerRoot'); if (d) d.classList.add('hidden'); }
+        function renderCartDrawer() {
+            const list = document.getElementById('cartItemsList');
+            const totalEl = document.getElementById('cartTotalAmount');
+            if (!list || !totalEl) return;
+            const cart = getCart();
+            if (cart.length === 0) {
+                list.innerHTML = '<div class="text-center py-12"><p class="text-sm font-semibold text-stone-700">Keranjang masih kosong</p><p class="text-xs text-stone-400 mt-1">Pilih hidangan favorit Anda dari Katalog Menu.</p></div>';
+                totalEl.textContent = 'Rp 0';
+                return;
+            }
+            let total = 0;
+            list.innerHTML = cart.map(item => {
+                total += item.price * item.qty;
+                return `<div class="flex items-center gap-3.5 p-3 rounded-2xl bg-stone-50 border border-stone-200/70">
+                    <img src="/images/${item.image}" alt="${item.name}" class="w-16 h-16 rounded-xl object-cover shrink-0 bg-stone-200">
+                    <div class="min-w-0 flex-1">
+                        <h4 class="text-sm font-bold text-stone-900 truncate">${item.name}</h4>
+                        <p class="text-xs font-semibold text-amber-700 mt-0.5">Rp ${item.price.toLocaleString('id-ID')}</p>
+                        <div class="flex items-center gap-2 mt-2">
+                            <button onclick="updateCartQty(${item.id}, -1)" class="w-6 h-6 rounded-lg bg-white border border-stone-200 text-xs font-bold">-</button>
+                            <span class="text-xs font-bold text-stone-900 w-5 text-center">${item.qty}</span>
+                            <button onclick="updateCartQty(${item.id}, 1)" class="w-6 h-6 rounded-lg bg-white border border-stone-200 text-xs font-bold">+</button>
+                        </div>
+                    </div>
+                    <button onclick="removeFromCart(${item.id})" class="p-1.5 text-stone-400 hover:text-rose-600 text-xs">Hapus</button>
+                </div>`;
+            }).join('');
+            totalEl.textContent = 'Rp ' + total.toLocaleString('id-ID');
+        }
+        function checkoutCart() {
+            const cart = getCart();
+            if (cart.length === 0) return showToast('Keranjang Anda masih kosong.', 'error');
+            const total = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+            saveCart([]);
+            closeCartDrawer();
+            showToast(`Pesanan berhasil dibuat! Total Rp ${total.toLocaleString('id-ID')}`, 'success');
+        }
+
         // Hydrate user info across sidebar & topbar
         (function hydrateUserLayout() {
             const name = localStorage.getItem('user_name') || 'Guest';
@@ -225,6 +341,10 @@
             if (navDash && role !== 'ADMIN') {
                 navDash.setAttribute('href', '/dashboard-user');
             }
+            if (!isAdminUser()) {
+                document.getElementById('cartTopbarBtn')?.classList.remove('hidden');
+            }
+            updateCartBadge();
             const nameEl = document.getElementById('sidebarUserName');
             const roleEl = document.getElementById('sidebarUserRole');
             const avatarEl = document.getElementById('sidebarAvatar');

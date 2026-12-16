@@ -80,7 +80,7 @@
                         <h1 class="mt-1 text-2xl font-extrabold text-stone-900 tracking-tight">Katalog Resep & Cara Memasak</h1>
                         <p class="mt-1 text-sm text-stone-500">Jelajahi rincian bahan dan panduan langkah memasak untuk setiap sajian restoran.</p>
                     </div>
-                    <button onclick="openAddModal()" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-stone-900 hover:bg-amber-700 text-white text-sm font-semibold shadow-xs transition-all duration-300 shrink-0">
+                    <button id="addRecipeBtn" onclick="openAddModal()" class="hidden inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-stone-900 hover:bg-amber-700 text-white text-sm font-semibold shadow-xs transition-all duration-300 shrink-0">
                         <span>+ Tambah Resep</span>
                     </button>
                 </div>
@@ -118,7 +118,7 @@
                 </div>
             </div>
             <div class="px-6 py-4 bg-stone-50 border-t border-stone-200/70 flex items-center justify-end gap-2.5 shrink-0">
-                <button id="detailEditBtn" class="px-4 py-2 rounded-xl bg-white border border-stone-200 text-stone-800 text-xs font-semibold">Edit Resep</button>
+                <button id="detailEditBtn" class="hidden px-4 py-2 rounded-xl bg-white border border-stone-200 text-stone-800 text-xs font-semibold">Edit Resep</button>
                 <button onclick="closeDetailModal()" class="px-5 py-2 rounded-xl bg-stone-900 text-white text-xs font-semibold">Tutup</button>
             </div>
         </div>
@@ -162,6 +162,10 @@
         document.getElementById('sidebarUserRole').textContent = uRole;
         document.getElementById('sidebarAvatar').textContent = uName.charAt(0).toUpperCase();
         if (uRole !== 'ADMIN') document.getElementById('navDashboardLink').setAttribute('href', '/dashboard-user');
+        if (isAdminUser()) {
+            document.getElementById('addRecipeBtn').classList.remove('hidden');
+            document.getElementById('detailEditBtn').classList.remove('hidden');
+        }
 
         let editId = null;
         let recipesData = [];
@@ -213,10 +217,11 @@
                     <div onclick="openDetailModal(${item.id})" class="relative aspect-[4/3] bg-stone-100 overflow-hidden cursor-pointer">
                         <img src="/images/${menuImage}" alt="${menuName}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out">
                         <span class="absolute top-3.5 left-3.5 px-3 py-1 rounded-full bg-white/90 backdrop-blur-sm text-stone-900 text-[11px] font-bold shadow-xs">${ingredientsCount} Bahan Utama</span>
+                        ${isAdminUser() ? `
                         <div class="absolute top-3.5 right-3.5 flex gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity duration-200" onclick="event.stopPropagation()">
                             <button onclick="editRecipe(${item.id})" class="px-2.5 py-1 rounded-full bg-white/90 text-stone-700 hover:text-amber-700 text-[11px] font-semibold shadow-xs">Edit</button>
                             <button onclick="deleteRecipe(${item.id})" class="px-2.5 py-1 rounded-full bg-white/90 text-stone-700 hover:text-rose-600 text-[11px] font-semibold shadow-xs">Hapus</button>
-                        </div>
+                        </div>` : ''}
                     </div>
                     <div class="p-5 flex-1 flex flex-col justify-between">
                         <div>

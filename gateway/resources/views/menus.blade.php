@@ -12,8 +12,8 @@
             <h1 class="mt-1 text-2xl font-extrabold text-stone-900 tracking-tight">Katalog Hidangan & Minuman</h1>
             <p class="mt-1 text-sm text-stone-500">Pilih hidangan layaknya menjelajahi katalog kamar butik—bersih, terstruktur, dan informatif.</p>
         </div>
-        <button onclick="openAddModal()"
-                class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-stone-900 hover:bg-amber-700 text-white text-sm font-semibold shadow-xs transition-all duration-300 shrink-0">
+        <button id="addMenuBtn" onclick="openAddModal()"
+                class="hidden inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-stone-900 hover:bg-amber-700 text-white text-sm font-semibold shadow-xs transition-all duration-300 shrink-0">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
             <span>Tambah Menu</span>
         </button>
@@ -88,7 +88,10 @@
                     Lihat Panduan Resep →
                 </a>
                 <div class="flex items-center gap-2">
-                    <button id="detailEditBtn" class="px-4 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-semibold transition-colors">
+                    <button id="detailBuyBtn" class="hidden px-4 py-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-semibold transition-colors">
+                        + Keranjang
+                    </button>
+                    <button id="detailEditBtn" class="hidden px-4 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-semibold transition-colors">
                         Edit Menu
                     </button>
                     <button onclick="closeDetailModal()" class="px-5 py-2 rounded-xl bg-stone-900 hover:bg-amber-700 text-white text-xs font-semibold transition-colors">
@@ -163,6 +166,13 @@ let editId = null;
 let menusData = [];
 let categoriesData = [];
 let activeCategory = 'all';
+
+if (isAdminUser()) {
+    document.getElementById('addMenuBtn').classList.remove('hidden');
+    document.getElementById('detailEditBtn').classList.remove('hidden');
+} else {
+    document.getElementById('detailBuyBtn').classList.remove('hidden');
+}
 
 loadCategories();
 loadMenus();
@@ -254,6 +264,7 @@ function renderMenus() {
                 <span class="absolute top-3.5 left-3.5 px-3 py-1 rounded-full bg-white/90 backdrop-blur-sm text-stone-900 text-[11px] font-bold shadow-xs">
                     ${item.category ? item.category.name : 'Menu'}
                 </span>
+                ${isAdminUser() ? `
                 <div class="absolute top-3.5 right-3.5 flex gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity duration-200" onclick="event.stopPropagation()">
                     <button onclick="editMenu(${item.id})" title="Edit" class="w-8 h-8 rounded-full bg-white/90 backdrop-blur-sm text-stone-700 hover:text-amber-700 flex items-center justify-center shadow-xs">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
@@ -261,7 +272,7 @@ function renderMenus() {
                     <button onclick="deleteMenu(${item.id})" title="Hapus" class="w-8 h-8 rounded-full bg-white/90 backdrop-blur-sm text-stone-700 hover:text-rose-600 flex items-center justify-center shadow-xs">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                     </button>
-                </div>
+                </div>` : ''}
             </div>
 
             <!-- Card Body -->
@@ -277,18 +288,26 @@ function renderMenus() {
                     </p>
                 </div>
 
-                <div class="mt-5 pt-4 border-t border-stone-100 flex items-center justify-between gap-3">
+                <div class="mt-5 pt-4 border-t border-stone-100 flex items-center justify-between gap-2">
                     <div>
                         <span class="text-lg font-extrabold text-stone-900">Rp ${Number(item.price).toLocaleString('id-ID')}</span>
                         <span class="text-[11px] text-stone-400"> / porsi</span>
                     </div>
-                    <button onclick="openDetailModal(${item.id})" class="px-4 py-2 rounded-xl bg-stone-900 hover:bg-amber-700 text-white text-xs font-semibold transition-colors duration-200">
-                        Detail
-                    </button>
+                    <div class="flex items-center gap-1.5">
+                        <button onclick="openDetailModal(${item.id})" class="px-3 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-semibold transition-colors duration-200">
+                            Detail
+                        </button>
+                        ${!isAdminUser() ? `<button onclick="buyMenu(${item.id})" class="px-3.5 py-2 rounded-xl bg-stone-900 hover:bg-amber-700 text-white text-xs font-semibold transition-colors duration-200">+ Pesan</button>` : ''}
+                    </div>
                 </div>
             </div>
         </article>
     `).join('');
+}
+
+function buyMenu(id) {
+    const item = menusData.find(m => m.id === id);
+    if (item) addToCart(item);
 }
 
 function openDetailModal(id) {
@@ -303,6 +322,10 @@ function openDetailModal(id) {
     document.getElementById('detailEditBtn').onclick = function() {
         closeDetailModal();
         editMenu(item.id);
+    };
+    document.getElementById('detailBuyBtn').onclick = function() {
+        addToCart(item);
+        closeDetailModal();
     };
     document.getElementById('detailModal').classList.remove('hidden');
 }

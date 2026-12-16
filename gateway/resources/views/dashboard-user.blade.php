@@ -123,24 +123,24 @@
             }
             const items = data.slice(0, 3);
             container.innerHTML = items.map(item => `
-                <a href="/menus-page" class="group bg-white rounded-2xl border border-stone-200/80 overflow-hidden shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all duration-300 flex flex-col">
-                    <div class="relative aspect-[4/3] bg-stone-100 overflow-hidden">
+                <div class="group bg-white rounded-2xl border border-stone-200/80 overflow-hidden shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all duration-300 flex flex-col">
+                    <a href="/menus-page" class="relative aspect-[4/3] bg-stone-100 overflow-hidden block">
                         <img src="/images/${item.image || 'Nasi-Goreng-Spesial.jpg'}" alt="${item.name}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out">
                         <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-white/90 backdrop-blur-sm text-stone-800 text-[11px] font-semibold">
                             ${item.category ? item.category.name : 'Menu'}
                         </span>
-                    </div>
+                    </a>
                     <div class="p-4 flex-1 flex flex-col justify-between">
                         <div>
                             <h3 class="font-bold text-stone-900 group-hover:text-amber-700 transition-colors">${item.name}</h3>
                             <p class="mt-1 text-xs text-stone-500 line-clamp-2">${item.description || 'Hidangan spesial restoran.'}</p>
                         </div>
-                        <div class="mt-4 pt-3 border-t border-stone-100 flex items-center justify-between">
+                        <div class="mt-4 pt-3 border-t border-stone-100 flex items-center justify-between gap-2">
                             <span class="font-extrabold text-stone-900 text-sm">Rp ${Number(item.price).toLocaleString('id-ID')}</span>
-                            <span class="text-xs font-semibold text-amber-700">Lihat →</span>
+                            <button onclick='addToCart(${JSON.stringify({id: item.id, name: item.name, price: item.price, image: item.image})})' class="px-3 py-1.5 rounded-xl bg-stone-900 hover:bg-amber-700 text-white text-xs font-semibold transition-colors">+ Pesan</button>
                         </div>
                     </div>
-                </a>
+                </div>
             `).join('');
         })
         .catch(() => {

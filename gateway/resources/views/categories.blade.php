@@ -12,8 +12,8 @@
             <h1 class="mt-1 text-2xl font-extrabold text-stone-900 tracking-tight">Daftar Kategori</h1>
             <p class="mt-1 text-sm text-stone-500">Kelola kategori hidangan untuk memudahkan pengelompokan katalog menu.</p>
         </div>
-        <button onclick="openAddModal()"
-                class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-stone-900 hover:bg-amber-700 text-white text-sm font-semibold shadow-xs transition-all duration-300 shrink-0">
+        <button id="addCategoryBtn" onclick="openAddModal()"
+                class="hidden inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-stone-900 hover:bg-amber-700 text-white text-sm font-semibold shadow-xs transition-all duration-300 shrink-0">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
             <span>Tambah Kategori</span>
         </button>
@@ -76,6 +76,7 @@
 <script>
 let editId = null;
 let categoriesData = [];
+if (isAdminUser()) document.getElementById('addCategoryBtn').classList.remove('hidden');
 
 loadCategories();
 
@@ -118,6 +119,7 @@ function renderCategories() {
                     <span class="inline-flex items-center px-3 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200/70 text-xs font-semibold">
                         #${item.id}
                     </span>
+                    ${isAdminUser() ? `
                     <div class="flex items-center gap-1">
                         <button onclick="editCategory(${item.id})" title="Edit" class="p-2 rounded-lg text-stone-400 hover:text-amber-700 hover:bg-amber-50 transition-colors">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
@@ -125,7 +127,7 @@ function renderCategories() {
                         <button onclick="deleteCategory(${item.id})" title="Hapus" class="p-2 rounded-lg text-stone-400 hover:text-rose-600 hover:bg-rose-50 transition-colors">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                         </button>
-                    </div>
+                    </div>` : ''}
                 </div>
                 <h3 class="mt-4 text-lg font-bold text-stone-900">${item.name}</h3>
                 <p class="mt-1.5 text-sm text-stone-500 leading-relaxed">${item.description || 'Tidak ada deskripsi.'}</p>
