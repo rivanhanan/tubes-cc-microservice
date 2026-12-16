@@ -39,38 +39,64 @@
     </section>
 
     <!-- Live KPI Stats -->
-    <section class="grid grid-cols-1 sm:grid-cols-3 gap-5">
-        <div class="bg-white rounded-2xl border border-stone-200/80 p-6 shadow-xs hover:shadow-md transition-all duration-300">
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        <div class="bg-white rounded-2xl border border-stone-200/80 p-5 shadow-xs hover:shadow-md transition-all duration-300">
             <div class="flex items-center justify-between">
                 <span class="text-xs font-semibold uppercase tracking-wider text-stone-400">Total Kategori</span>
-                <div class="w-10 h-10 rounded-xl bg-stone-100 text-stone-700 flex items-center justify-center">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+                <div class="w-9 h-9 rounded-xl bg-stone-100 text-stone-700 flex items-center justify-center">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
                 </div>
             </div>
-            <p id="statCategories" class="mt-4 text-3xl font-extrabold text-stone-900">—</p>
+            <p id="statCategories" class="mt-3 text-3xl font-extrabold text-stone-900">—</p>
             <p class="mt-1 text-xs text-stone-500">Klasifikasi hidangan aktif</p>
         </div>
 
-        <div class="bg-white rounded-2xl border border-stone-200/80 p-6 shadow-xs hover:shadow-md transition-all duration-300">
+        <div class="bg-white rounded-2xl border border-stone-200/80 p-5 shadow-xs hover:shadow-md transition-all duration-300">
             <div class="flex items-center justify-between">
                 <span class="text-xs font-semibold uppercase tracking-wider text-stone-400">Menu Tersedia</span>
-                <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
                 </div>
             </div>
-            <p id="statMenus" class="mt-4 text-3xl font-extrabold text-stone-900">—</p>
+            <p id="statMenus" class="mt-3 text-3xl font-extrabold text-stone-900">—</p>
             <p class="mt-1 text-xs text-stone-500">Hidangan makanan & minuman</p>
         </div>
 
-        <div class="bg-white rounded-2xl border border-stone-200/80 p-6 shadow-xs hover:shadow-md transition-all duration-300">
+        <div class="bg-white rounded-2xl border border-stone-200/80 p-5 shadow-xs hover:shadow-md transition-all duration-300">
             <div class="flex items-center justify-between">
                 <span class="text-xs font-semibold uppercase tracking-wider text-stone-400">Panduan Resep</span>
-                <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+                <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
                 </div>
             </div>
-            <p id="statRecipes" class="mt-4 text-3xl font-extrabold text-stone-900">—</p>
+            <p id="statRecipes" class="mt-3 text-3xl font-extrabold text-stone-900">—</p>
             <p class="mt-1 text-xs text-stone-500">Resep & langkah memasak</p>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-stone-200/80 p-5 shadow-xs hover:shadow-md transition-all duration-300">
+            <span class="text-xs font-semibold uppercase tracking-wider text-stone-400">Total Pesanan</span>
+            <p id="statOrders" class="mt-3 text-3xl font-extrabold text-amber-700">—</p>
+            <p id="statOrdersPending" class="mt-1 text-xs text-stone-500">Memuat status...</p>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-stone-200/80 p-5 shadow-xs hover:shadow-md transition-all duration-300">
+            <span class="text-xs font-semibold uppercase tracking-wider text-stone-400">Total Pendapatan</span>
+            <p id="statRevenue" class="mt-3 text-2xl font-extrabold text-emerald-700 truncate">—</p>
+            <p class="mt-1 text-xs text-stone-500">Akumulasi semua pesanan</p>
+        </div>
+    </section>
+
+    <!-- Recent Orders Widget -->
+    <section class="bg-white rounded-3xl border border-stone-200/80 p-6 shadow-xs">
+        <div class="flex items-center justify-between gap-4 mb-4">
+            <div>
+                <h3 class="text-lg font-bold text-stone-900">Pesanan Terbaru</h3>
+                <p class="text-xs text-stone-500">Pantau pesanan pelanggan yang masuk secara real-time</p>
+            </div>
+            <a href="/orders-page" class="text-xs font-semibold text-amber-700 hover:text-amber-800">Kelola Semua Pesanan →</a>
+        </div>
+        <div id="recentOrdersList" class="divide-y divide-stone-100 text-sm text-stone-500">
+            <p class="py-4">Memuat pesanan terbaru...</p>
         </div>
     </section>
 
@@ -175,11 +201,45 @@
     Promise.all([
         fetch('/project/categories').then(r => r.json()).catch(() => []),
         fetch('/project/menus').then(r => r.json()).catch(() => []),
-        fetch('/project/recipes').then(r => r.json()).catch(() => [])
-    ]).then(([cats, menus, recipes]) => {
+        fetch('/project/recipes').then(r => r.json()).catch(() => []),
+        fetch('/project/orders').then(r => r.json()).catch(() => [])
+    ]).then(([cats, menus, recipes, orders]) => {
         document.getElementById('statCategories').textContent = Array.isArray(cats) ? cats.length : 0;
         document.getElementById('statMenus').textContent = Array.isArray(menus) ? menus.length : 0;
         document.getElementById('statRecipes').textContent = Array.isArray(recipes) ? recipes.length : 0;
+
+        const orderList = Array.isArray(orders) ? orders : [];
+        document.getElementById('statOrders').textContent = orderList.length;
+        const pendingCount = orderList.filter(o => o.status === 'Diproses').length;
+        document.getElementById('statOrdersPending').textContent = `${pendingCount} pesanan sedang diproses`;
+        const totalRev = orderList.reduce((acc, o) => acc + Number(o.total_price || 0), 0);
+        document.getElementById('statRevenue').textContent = 'Rp ' + totalRev.toLocaleString('id-ID');
+
+        const recentEl = document.getElementById('recentOrdersList');
+        if (orderList.length === 0) {
+            recentEl.innerHTML = '<p class="py-4 text-sm text-stone-400">Belum ada pesanan masuk.</p>';
+        } else {
+            const statusBadge = {
+                'Diproses': 'bg-amber-50 text-amber-700 border-amber-200',
+                'Siap Disajikan': 'bg-blue-50 text-blue-700 border-blue-200',
+                'Selesai': 'bg-emerald-50 text-emerald-700 border-emerald-200'
+            };
+            recentEl.innerHTML = orderList.slice(0, 5).map(o => `
+                <div class="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2">
+                            <span class="font-bold text-stone-900">${o.order_code || ('ORD-' + o.id)}</span>
+                            <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold border ${statusBadge[o.status] || 'bg-stone-100 text-stone-700 border-stone-200'}">${o.status}</span>
+                        </div>
+                        <p class="text-xs text-stone-500 mt-0.5 truncate">${o.user_name || 'Pelanggan'} • ${(Array.isArray(o.items) ? o.items.length : 0)} item</p>
+                    </div>
+                    <div class="flex items-center gap-3 shrink-0">
+                        <span class="font-bold text-stone-900">Rp ${Number(o.total_price || 0).toLocaleString('id-ID')}</span>
+                        <a href="/orders-page" class="text-xs font-semibold text-amber-700 hover:underline">Detail</a>
+                    </div>
+                </div>
+            `).join('');
+        }
     });
 </script>
 @endpush

@@ -117,3 +117,32 @@ Route::put('/project/recipes/{id}', function (Request $request, $id) use ($proje
 Route::delete('/project/recipes/{id}', function ($id) use ($projectUrl) {
     return Http::delete("$projectUrl/api/recipes/$id")->json();
 });
+
+/*
+|--------------------------------------------------------------------------
+| PROJECT SERVICE - ORDERS & REVIEWS
+|--------------------------------------------------------------------------
+*/
+
+Route::get('/project/orders', function (Request $request) use ($projectUrl) {
+    return Http::get("$projectUrl/api/orders", $request->query())->json();
+});
+
+Route::post('/project/orders', function (Request $request) use ($projectUrl) {
+    $response = Http::acceptJson()->post("$projectUrl/api/orders", $request->all());
+    return response()->json($response->json(), $response->status());
+});
+
+Route::put('/project/orders/{id}', function (Request $request, $id) use ($projectUrl) {
+    $response = Http::acceptJson()->put("$projectUrl/api/orders/$id", $request->all());
+    return response()->json($response->json(), $response->status());
+});
+
+Route::get('/project/reviews', function (Request $request) use ($projectUrl) {
+    return Http::get("$projectUrl/api/reviews", $request->query())->json();
+});
+
+Route::post('/project/reviews', function (Request $request) use ($projectUrl) {
+    $response = Http::acceptJson()->post("$projectUrl/api/reviews", $request->all());
+    return response()->json($response->json(), $response->status());
+});

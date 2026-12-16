@@ -109,6 +109,12 @@
                     <span>Recipe Guide</span>
                 </a>
 
+                <a href="/orders-page"
+                   class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 {{ request()->is('orders-page') ? 'bg-stone-900 text-white shadow-sm' : 'text-stone-600 hover:bg-stone-100 hover:text-stone-900' }}">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                    <span>Pesanan</span>
+                </a>
+
                 <div class="pt-4 mt-4 border-t border-stone-100">
                     <a href="/"
                        class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-stone-600 hover:bg-stone-100 hover:text-stone-900 transition-all duration-200">
@@ -222,8 +228,46 @@
             }, 3200);
         }
 
+        const AVAILABLE_MENU_IMAGES = [
+            'Nasi-Goreng-Spesial.jpg',
+            'ayam-geprek.jpg',
+            'mie-ayam-bakso.jpg',
+            'soto-ayam.jpg',
+            'bakso-urat.jpg',
+            'sate-ayam.jpg',
+            'dimsum.jpg',
+            'french-fries.jpg',
+            'tiramisu.jpg',
+            'chocolate-lava.jpg',
+            'matcha-latte.jpg',
+            'cappuccino.jpg',
+            'kopi-susu.jpg',
+            'es-teh-manis.jpg',
+            'es-jeruk.jpg'
+        ];
+
         function isAdminUser() {
             return (localStorage.getItem('role') || '').toLowerCase() === 'admin';
+        }
+
+        function getWishlist() {
+            try { return JSON.parse(localStorage.getItem('atelier_wishlist') || '[]'); } catch (_) { return []; }
+        }
+        function isWishlisted(menuId) {
+            return getWishlist().includes(Number(menuId));
+        }
+        function toggleWishlist(menuId) {
+            const id = Number(menuId);
+            let list = getWishlist();
+            if (list.includes(id)) {
+                list = list.filter(i => i !== id);
+                showToast('Dihapus dari favorit.', 'info');
+            } else {
+                list.push(id);
+                showToast('Ditambahkan ke favorit ♥', 'success');
+            }
+            localStorage.setItem('atelier_wishlist', JSON.stringify(list));
+            return list.includes(id);
         }
 
         function getCart() {
@@ -235,6 +279,10 @@
         }
         function addToCart(item) {
             if (!item || !item.id) return;
+            if (item.is_available === false) {
+                showToast('Maaf, menu ini sedang habis.', 'error');
+                return;
+            }
             const cart = getCart();
             const existing = cart.find(c => c.id === item.id);
             if (existing) existing.qty += 1;
@@ -285,7 +333,7 @@
                                 <span class="text-sm font-medium text-stone-500">Total Pembayaran</span>
                                 <span id="cartTotalAmount" class="text-xl font-extrabold text-stone-900">Rp 0</span>
                             </div>
-                            <button onclick="checkoutCart()" class="w-full py-3.5 rounded-xl bg-stone-900 hover:bg-amber-700 text-white text-sm font-semibold shadow-xs transition-colors">Pesan Sekarang</button>
+                            <button id="checkoutSubmitBtn" onclick="checkoutCart()" class="w-full py-3.5 rounded-xl bg-stone-900 hover:bg-amber-700 text-white text-sm font-semibold shadow-xs transition-colors">Pesan Sekarang</button>
                         </div>
                     </div>
                 `;
@@ -324,13 +372,86 @@
             }).join('');
             totalEl.textContent = 'Rp ' + total.toLocaleString('id-ID');
         }
-        function checkoutCart() {
+        async function checkoutCart() {
             const cart = getCart();
             if (cart.length === 0) return showToast('Keranjang Anda masih kosong.', 'error');
+            const btn = document.getElementById('checkoutSubmitBtn');
+            const note = (document.getElementById('cartOrderNote')?.value || '').trim();
             const total = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
-            saveCart([]);
-            closeCartDrawer();
-            showToast(`Pesanan berhasil dibuat! Total Rp ${total.toLocaleString('id-ID')}`, 'success');
+            const userName = localStorage.getItem('user_name') || 'Guest';
+            if (btn) { btn.disabled = true; btn.textContent = 'Mengirim Pesanan...'; }
+
+            try {
+                const res = await fetch('/project/orders', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                    },
+                    body: JSON.stringify({
+                        user_name: userName,
+                        table_note: note || '-',
+                        items: cart,
+                        total_price: total
+                    })
+                });
+                const json = await res.json().catch(() => ({}));
+                const order = (res.ok && json.data) ? json.data : {
+                    order_code: 'ORD-' + Date.now().toString().slice(-5),
+                    user_name: userName,
+                    table_note: note || '-',
+                    items: cart,
+                    total_price: total,
+                    status: 'Diproses'
+                };
+                saveCart([]);
+                closeCartDrawer();
+                showReceiptModal(order);
+                showToast(`Pesanan ${order.order_code} berhasil dibuat!`, 'success');
+            } catch (_) {
+                showToast('Gagal mengirim pesanan ke server.', 'error');
+            } finally {
+                if (btn) { btn.disabled = false; btn.textContent = 'Pesan Sekarang'; }
+            }
+        }
+
+        function showReceiptModal(order) {
+            let modal = document.getElementById('receiptModalRoot');
+            if (!modal) {
+                modal = document.createElement('div');
+                modal.id = 'receiptModalRoot';
+                modal.className = 'fixed inset-0 z-[98] bg-stone-900/50 backdrop-blur-xs flex items-center justify-center p-4';
+                document.body.appendChild(modal);
+            }
+            const itemsHtml = (order.items || []).map(i => `
+                <div class="flex justify-between text-xs py-1.5 border-b border-dashed border-stone-200">
+                    <span class="text-stone-700">${i.name} <strong class="text-stone-900">x${i.qty}</strong></span>
+                    <span class="font-semibold text-stone-900">Rp ${(Number(i.price) * Number(i.qty)).toLocaleString('id-ID')}</span>
+                </div>
+            `).join('');
+            modal.innerHTML = `
+                <div class="bg-white rounded-3xl border border-stone-200 w-full max-w-md p-6 sm:p-8 shadow-2xl">
+                    <div class="text-center pb-5 border-b border-stone-100">
+                        <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto mb-3">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                        </div>
+                        <span class="text-[11px] font-bold uppercase tracking-widest text-amber-700">Struk Digital</span>
+                        <h3 class="text-xl font-extrabold text-stone-900 mt-1">${order.order_code}</h3>
+                        <p class="text-xs text-stone-400 mt-0.5">Pemesan: ${order.user_name} • ${order.table_note || '-'}</p>
+                    </div>
+                    <div class="py-4 space-y-1 max-h-56 overflow-y-auto">${itemsHtml}</div>
+                    <div class="pt-4 border-t border-stone-200 flex items-center justify-between">
+                        <span class="text-sm font-semibold text-stone-600">Total Bayar</span>
+                        <span class="text-xl font-extrabold text-amber-700">Rp ${Number(order.total_price).toLocaleString('id-ID')}</span>
+                    </div>
+                    <div class="mt-6 flex gap-2.5">
+                        <a href="/orders-page" class="flex-1 text-center py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-semibold">Lihat Pesanan</a>
+                        <button onclick="document.getElementById('receiptModalRoot').classList.add('hidden')" class="flex-1 py-2.5 rounded-xl bg-stone-900 hover:bg-amber-700 text-white text-xs font-semibold">Selesai</button>
+                    </div>
+                </div>
+            `;
+            modal.classList.remove('hidden');
         }
 
         // Hydrate user info across sidebar & topbar

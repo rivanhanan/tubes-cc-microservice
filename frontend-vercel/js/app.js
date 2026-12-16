@@ -11,6 +11,24 @@
     }
 })();
 
+const AVAILABLE_MENU_IMAGES = [
+    'Nasi-Goreng-Spesial.jpg',
+    'ayam-geprek.jpg',
+    'mie-ayam-bakso.jpg',
+    'soto-ayam.jpg',
+    'bakso-urat.jpg',
+    'sate-ayam.jpg',
+    'dimsum.jpg',
+    'french-fries.jpg',
+    'tiramisu.jpg',
+    'chocolate-lava.jpg',
+    'matcha-latte.jpg',
+    'cappuccino.jpg',
+    'kopi-susu.jpg',
+    'es-teh-manis.jpg',
+    'es-jeruk.jpg'
+];
+
 function isAdminUser() {
     return (localStorage.getItem('role') || '').toLowerCase() === 'admin';
 }
@@ -102,9 +120,7 @@ function openApiModal() {
             <div class="bg-white rounded-3xl border border-stone-200 w-full max-w-md p-6 sm:p-8 shadow-2xl">
                 <div class="flex items-center justify-between mb-4">
                     <h2 class="text-lg font-bold text-stone-900">Koneksi Server Docker</h2>
-                    <button onclick="closeApiModal()" class="p-1.5 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-100">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-                    </button>
+                    <button onclick="closeApiModal()" class="p-1.5 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-100">✕</button>
                 </div>
                 <p class="text-xs text-stone-500 leading-relaxed mb-4">
                     Masukkan URL Gateway Docker Anda (contoh: <code class="bg-stone-100 px-1.5 py-0.5 rounded text-stone-800">http://localhost:8000</code> atau URL ngrok).
@@ -126,24 +142,9 @@ function openApiModal() {
     modal.classList.remove('hidden');
 }
 
-function closeApiModal() {
-    const modal = document.getElementById('apiConfigModal');
-    if (modal) modal.classList.add('hidden');
-}
-
-function saveApiUrl() {
-    setApiBase(document.getElementById('apiUrlInput').value);
-    closeApiModal();
-    showToast('URL Server diperbarui!', 'success');
-    setTimeout(() => window.location.reload(), 500);
-}
-
-function resetApiUrl() {
-    setApiBase('');
-    closeApiModal();
-    showToast('URL Server dikembalikan ke default.', 'info');
-    setTimeout(() => window.location.reload(), 500);
-}
+function closeApiModal() { document.getElementById('apiConfigModal')?.classList.add('hidden'); }
+function saveApiUrl() { setApiBase(document.getElementById('apiUrlInput').value); closeApiModal(); showToast('URL Server diperbarui!', 'success'); setTimeout(() => window.location.reload(), 500); }
+function resetApiUrl() { setApiBase(''); closeApiModal(); showToast('URL Server dikembalikan ke default.', 'info'); setTimeout(() => window.location.reload(), 500); }
 
 async function checkServerHealth(badgeId) {
     const el = document.getElementById(badgeId);
@@ -162,22 +163,41 @@ async function checkServerHealth(badgeId) {
     el.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold cursor-pointer hover:bg-rose-100 transition-colors';
 }
 
-/* ==================== CART SYSTEM (USER ONLY) ==================== */
-function getCart() {
-    try {
-        return JSON.parse(localStorage.getItem('atelier_cart') || '[]');
-    } catch (_) {
-        return [];
+/* ==================== WISHLIST SYSTEM ==================== */
+function getWishlist() {
+    try { return JSON.parse(localStorage.getItem('atelier_wishlist') || '[]'); } catch (_) { return []; }
+}
+function isWishlisted(menuId) {
+    return getWishlist().includes(Number(menuId));
+}
+function toggleWishlist(menuId) {
+    const id = Number(menuId);
+    let list = getWishlist();
+    if (list.includes(id)) {
+        list = list.filter(i => i !== id);
+        showToast('Dihapus dari favorit.', 'info');
+    } else {
+        list.push(id);
+        showToast('Ditambahkan ke favorit ♥', 'success');
     }
+    localStorage.setItem('atelier_wishlist', JSON.stringify(list));
+    return list.includes(id);
 }
 
+/* ==================== CART & BACKEND ORDER SYSTEM ==================== */
+function getCart() {
+    try { return JSON.parse(localStorage.getItem('atelier_cart') || '[]'); } catch (_) { return []; }
+}
 function saveCart(cart) {
     localStorage.setItem('atelier_cart', JSON.stringify(cart));
     updateCartBadge();
 }
-
 function addToCart(item) {
     if (!item || !item.id) return;
+    if (item.is_available === false) {
+        showToast('Maaf, menu ini sedang habis.', 'error');
+        return;
+    }
     const cart = getCart();
     const existing = cart.find(c => c.id === item.id);
     if (existing) {
@@ -194,25 +214,19 @@ function addToCart(item) {
     saveCart(cart);
     showToast(`${item.name} ditambahkan ke keranjang!`, 'success');
 }
-
 function updateCartQty(id, delta) {
     let cart = getCart();
     const idx = cart.findIndex(c => c.id === id);
     if (idx === -1) return;
     cart[idx].qty += delta;
-    if (cart[idx].qty <= 0) {
-        cart.splice(idx, 1);
-    }
+    if (cart[idx].qty <= 0) cart.splice(idx, 1);
     saveCart(cart);
     renderCartDrawer();
 }
-
 function removeFromCart(id) {
-    const cart = getCart().filter(c => c.id !== id);
-    saveCart(cart);
+    saveCart(getCart().filter(c => c.id !== id));
     renderCartDrawer();
 }
-
 function updateCartBadge() {
     const count = getCart().reduce((sum, item) => sum + item.qty, 0);
     document.querySelectorAll('.cart-badge-count').forEach(el => {
@@ -248,7 +262,7 @@ function openCartDrawer() {
                         <span class="text-sm font-medium text-stone-500">Total Pembayaran</span>
                         <span id="cartTotalAmount" class="text-xl font-extrabold text-stone-900">Rp 0</span>
                     </div>
-                    <button onclick="checkoutCart()" class="w-full py-3.5 rounded-xl bg-stone-900 hover:bg-amber-700 text-white text-sm font-semibold shadow-xs transition-colors">
+                    <button id="checkoutSubmitBtn" onclick="checkoutCart()" class="w-full py-3.5 rounded-xl bg-stone-900 hover:bg-amber-700 text-white text-sm font-semibold shadow-xs transition-colors">
                         Pesan Sekarang
                     </button>
                 </div>
@@ -260,10 +274,7 @@ function openCartDrawer() {
     drawer.classList.remove('hidden');
 }
 
-function closeCartDrawer() {
-    const drawer = document.getElementById('cartDrawerRoot');
-    if (drawer) drawer.classList.add('hidden');
-}
+function closeCartDrawer() { document.getElementById('cartDrawerRoot')?.classList.add('hidden'); }
 
 function renderCartDrawer() {
     const list = document.getElementById('cartItemsList');
@@ -308,28 +319,88 @@ function renderCartDrawer() {
     totalEl.textContent = 'Rp ' + total.toLocaleString('id-ID');
 }
 
-function checkoutCart() {
+async function checkoutCart() {
     const cart = getCart();
     if (cart.length === 0) {
         showToast('Keranjang Anda masih kosong.', 'error');
         return;
     }
+    const btn = document.getElementById('checkoutSubmitBtn');
     const note = (document.getElementById('cartOrderNote')?.value || '').trim();
     const total = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+    const userName = localStorage.getItem('user_name') || 'Guest';
 
-    const history = JSON.parse(localStorage.getItem('atelier_orders') || '[]');
-    history.unshift({
-        id: 'ORD-' + Date.now().toString().slice(-5),
-        items: cart,
-        total,
-        note: note || '-',
-        created_at: new Date().toLocaleString('id-ID')
-    });
-    localStorage.setItem('atelier_orders', JSON.stringify(history.slice(0, 10)));
+    if (btn) { btn.disabled = true; btn.textContent = 'Mengirim Pesanan...'; }
 
-    saveCart([]);
-    closeCartDrawer();
-    showToast(`Pesanan berhasil dibuat! Total Rp ${total.toLocaleString('id-ID')}`, 'success');
+    try {
+        const { ok, data } = await apiFetch('/project/orders', {
+            method: 'POST',
+            body: JSON.stringify({
+                user_name: userName,
+                table_note: note || '-',
+                items: cart,
+                total_price: total
+            })
+        });
+
+        const order = (ok && data.data) ? data.data : {
+            order_code: 'ORD-' + Date.now().toString().slice(-5),
+            user_name: userName,
+            table_note: note || '-',
+            items: cart,
+            total_price: total,
+            status: 'Diproses'
+        };
+
+        saveCart([]);
+        closeCartDrawer();
+        showReceiptModal(order);
+        showToast(`Pesanan ${order.order_code} berhasil dibuat!`, 'success');
+    } catch (_) {
+        showToast('Gagal mengirim pesanan ke server Docker.', 'error');
+    } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Pesan Sekarang'; }
+    }
+}
+
+function showReceiptModal(order) {
+    let modal = document.getElementById('receiptModalRoot');
+    if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'receiptModalRoot';
+        modal.className = 'fixed inset-0 z-[98] bg-stone-900/50 backdrop-blur-xs flex items-center justify-center p-4';
+        document.body.appendChild(modal);
+    }
+
+    const itemsHtml = (order.items || []).map(i => `
+        <div class="flex justify-between text-xs py-1.5 border-b border-dashed border-stone-200">
+            <span class="text-stone-700">${i.name} <strong class="text-stone-900">x${i.qty}</strong></span>
+            <span class="font-semibold text-stone-900">Rp ${(Number(i.price) * Number(i.qty)).toLocaleString('id-ID')}</span>
+        </div>
+    `).join('');
+
+    modal.innerHTML = `
+        <div class="bg-white rounded-3xl border border-stone-200 w-full max-w-md p-6 sm:p-8 shadow-2xl">
+            <div class="text-center pb-5 border-b border-stone-100">
+                <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto mb-3">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                </div>
+                <span class="text-[11px] font-bold uppercase tracking-widest text-amber-700">Struk Digital</span>
+                <h3 class="text-xl font-extrabold text-stone-900 mt-1">${order.order_code}</h3>
+                <p class="text-xs text-stone-400 mt-0.5">Pemesan: ${order.user_name} • ${order.table_note || '-'}</p>
+            </div>
+            <div class="py-4 space-y-1 max-h-56 overflow-y-auto">${itemsHtml}</div>
+            <div class="pt-4 border-t border-stone-200 flex items-center justify-between">
+                <span class="text-sm font-semibold text-stone-600">Total Bayar</span>
+                <span class="text-xl font-extrabold text-amber-700">Rp ${Number(order.total_price).toLocaleString('id-ID')}</span>
+            </div>
+            <div class="mt-6 flex gap-2.5">
+                <a href="/orders-page" class="flex-1 text-center py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-semibold">Lihat Pesanan</a>
+                <button onclick="document.getElementById('receiptModalRoot').classList.add('hidden')" class="flex-1 py-2.5 rounded-xl bg-stone-900 hover:bg-amber-700 text-white text-xs font-semibold">Selesai</button>
+            </div>
+        </div>
+    `;
+    modal.classList.remove('hidden');
 }
 
 document.addEventListener('DOMContentLoaded', updateCartBadge);

@@ -19,9 +19,7 @@
     </style>
 </head>
 <body class="bg-stone-50 text-stone-900 antialiased selection:bg-amber-100 selection:text-amber-900">
-    <script>
-        if (!localStorage.getItem('token')) window.location.href = '/login-page';
-    </script>
+    <script>if (!localStorage.getItem('token')) window.location.href = '/login-page';</script>
 
     <div id="toast-container" class="fixed top-5 right-5 z-[100] flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
     <div id="sidebarBackdrop" onclick="toggleSidebar()" class="fixed inset-0 bg-stone-900/30 backdrop-blur-xs z-40 hidden lg:hidden transition-opacity"></div>
@@ -46,6 +44,7 @@
                 <a href="/categories-page" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-stone-600 hover:bg-stone-100 hover:text-stone-900">Categories</a>
                 <a href="/menus-page" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-stone-600 hover:bg-stone-100 hover:text-stone-900">Menu Catalog</a>
                 <a href="/recipes-page" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium bg-stone-900 text-white shadow-sm">Recipe Guide</a>
+                <a href="/orders-page" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-stone-600 hover:bg-stone-100 hover:text-stone-900">Pesanan</a>
             </nav>
             <div class="p-4 border-t border-stone-100">
                 <div class="flex items-center gap-3 p-2.5 rounded-xl bg-stone-50 border border-stone-200/60">
@@ -68,6 +67,10 @@
                     <h2 class="text-base sm:text-lg font-bold text-stone-900 truncate">Katalog Resep</h2>
                 </div>
                 <div class="flex items-center gap-2.5">
+                    <button id="cartTopbarBtn" onclick="openCartDrawer()" class="hidden relative inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 text-xs sm:text-sm font-semibold transition-colors">
+                        <span>Keranjang</span>
+                        <span class="cart-badge-count hidden px-1.5 py-0.5 rounded-full bg-stone-900 text-white text-[10px] font-bold">0</span>
+                    </button>
                     <button id="serverStatusBtn" onclick="openApiModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-stone-100 text-stone-600 text-xs font-semibold">Checking...</button>
                     <button onclick="logout()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium text-stone-600 hover:text-rose-600 hover:bg-rose-50 border border-stone-200">Keluar</button>
                 </div>
@@ -78,7 +81,7 @@
                     <div>
                         <span class="text-xs font-bold uppercase tracking-widest text-amber-700">Culinary Playbook</span>
                         <h1 class="mt-1 text-2xl font-extrabold text-stone-900 tracking-tight">Katalog Resep & Cara Memasak</h1>
-                        <p class="mt-1 text-sm text-stone-500">Jelajahi rincian bahan dan panduan langkah memasak untuk setiap sajian restoran.</p>
+                        <p class="mt-1 text-sm text-stone-500">Jelajahi rincian bahan dengan kalkulator porsi otomatis dan panduan langkah memasak.</p>
                     </div>
                     <button id="addRecipeBtn" onclick="openAddModal()" class="hidden inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-stone-900 hover:bg-amber-700 text-white text-sm font-semibold shadow-xs transition-all duration-300 shrink-0">
                         <span>+ Tambah Resep</span>
@@ -96,7 +99,7 @@
         </div>
     </div>
 
-    <!-- Detail Modal -->
+    <!-- Detail Modal with Portion Calculator -->
     <div id="detailModal" class="hidden fixed inset-0 z-50 bg-stone-900/45 backdrop-blur-xs flex items-center justify-center p-4">
         <div class="modal-enter bg-white rounded-3xl border border-stone-200 w-full max-w-2xl overflow-hidden shadow-2xl max-h-[90vh] flex flex-col">
             <div class="relative aspect-[16/9] bg-stone-100 shrink-0">
@@ -109,7 +112,15 @@
             </div>
             <div class="p-6 sm:p-8 overflow-y-auto space-y-6">
                 <div>
-                    <h3 class="text-xs font-bold uppercase tracking-wider text-stone-400 mb-3">Bahan-Bahan</h3>
+                    <div class="flex items-center justify-between gap-3 mb-3">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-stone-400">Bahan-Bahan</h3>
+                        <div class="flex items-center gap-1.5">
+                            <span class="text-[11px] text-stone-400 mr-1">Porsi:</span>
+                            <button onclick="setPortionScale(1)" id="scaleBtn1" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-stone-900 text-white">1x</button>
+                            <button onclick="setPortionScale(2)" id="scaleBtn2" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-stone-100 text-stone-700">2x</button>
+                            <button onclick="setPortionScale(4)" id="scaleBtn4" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-stone-100 text-stone-700">4x</button>
+                        </div>
+                    </div>
                     <div id="detailIngredients" class="flex flex-wrap gap-2"></div>
                 </div>
                 <div>
@@ -161,7 +172,10 @@
         document.getElementById('sidebarUserName').textContent = uName;
         document.getElementById('sidebarUserRole').textContent = uRole;
         document.getElementById('sidebarAvatar').textContent = uName.charAt(0).toUpperCase();
-        if (uRole !== 'ADMIN') document.getElementById('navDashboardLink').setAttribute('href', '/dashboard-user');
+        if (uRole !== 'ADMIN') {
+            document.getElementById('navDashboardLink').setAttribute('href', '/dashboard-user');
+            document.getElementById('cartTopbarBtn').classList.remove('hidden');
+        }
         if (isAdminUser()) {
             document.getElementById('addRecipeBtn').classList.remove('hidden');
             document.getElementById('detailEditBtn').classList.remove('hidden');
@@ -170,6 +184,8 @@
         let editId = null;
         let recipesData = [];
         let menusMap = {};
+        let currentRecipeDetail = null;
+        let portionScale = 1;
 
         Promise.all([
             apiFetch('/project/menus').then(r => r.data).catch(() => []),
@@ -181,6 +197,12 @@
             }
             recipesData = Array.isArray(recipes) ? recipes : [];
             renderRecipes();
+
+            const menuIdParam = new URLSearchParams(window.location.search).get('menu_id');
+            if (menuIdParam) {
+                const match = recipesData.find(r => String(r.menu_id) === String(menuIdParam));
+                if (match) openDetailModal(match.id);
+            }
         });
 
         function loadRecipes() {
@@ -239,16 +261,40 @@
             }).join('');
         }
 
+        function setPortionScale(scale) {
+            portionScale = scale;
+            [1, 2, 4].forEach(s => {
+                const btn = document.getElementById('scaleBtn' + s);
+                if (s === scale) {
+                    btn.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-stone-900 text-white';
+                } else {
+                    btn.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-stone-100 text-stone-700';
+                }
+            });
+            renderDetailIngredients();
+        }
+
+        function renderDetailIngredients() {
+            if (!currentRecipeDetail) return;
+            const list = (currentRecipeDetail.ingredients || '').split(',').map(s => s.trim()).filter(Boolean);
+            document.getElementById('detailIngredients').innerHTML = list.length
+                ? list.map(ing => {
+                    const scaled = portionScale === 1
+                        ? ing
+                        : ing.replace(/(\d+(?:\.\d+)?)/g, (m) => Number(m) * portionScale);
+                    return `<span class="px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200/70 text-amber-900 text-xs font-semibold">${scaled}</span>`;
+                }).join('')
+                : '<span class="text-xs text-stone-400">Tidak ada bahan tercatat.</span>';
+        }
+
         function openDetailModal(id) {
             const item = recipesData.find(r => r.id === id);
             if (!item) return;
+            currentRecipeDetail = item;
             const linkedMenu = item.menu || menusMap[item.menu_id] || {};
             document.getElementById('detailImage').src = '/images/' + (linkedMenu.image || 'Nasi-Goreng-Spesial.jpg');
             document.getElementById('detailTitle').textContent = linkedMenu.name || ('Menu #' + item.menu_id);
-            const ingredientsList = (item.ingredients || '').split(',').map(s => s.trim()).filter(Boolean);
-            document.getElementById('detailIngredients').innerHTML = ingredientsList.length
-                ? ingredientsList.map(ing => `<span class="px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200/70 text-amber-900 text-xs font-semibold">${ing}</span>`).join('')
-                : '<span class="text-xs text-stone-400">Tidak ada bahan tercatat.</span>';
+            setPortionScale(1);
             document.getElementById('detailInstructions').textContent = item.instructions || '-';
             document.getElementById('detailEditBtn').onclick = () => { closeDetailModal(); editRecipe(item.id); };
             document.getElementById('detailModal').classList.remove('hidden');
