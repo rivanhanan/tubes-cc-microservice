@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recipe Guide — Atelier Rasa</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-up { animation: fadeUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        @keyframes toastIn { from { opacity: 0; transform: translateX(20px) scale(0.96); } to { opacity: 1; transform: translateX(0) scale(1); } }
+        .toast-enter { animation: toastIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        @keyframes modalIn { from { opacity: 0; transform: scale(0.96) translateY(8px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+        .modal-enter { animation: modalIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    </style>
+</head>
+<body class="bg-stone-50 text-stone-900 antialiased selection:bg-amber-100 selection:text-amber-900">
+    <script>
+        if (!localStorage.getItem('token')) window.location.href = '/login-page';
+    </script>
+
+    <div id="toast-container" class="fixed top-5 right-5 z-[100] flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+    <div id="sidebarBackdrop" onclick="toggleSidebar()" class="fixed inset-0 bg-stone-900/30 backdrop-blur-xs z-40 hidden lg:hidden transition-opacity"></div>
+
+    <div class="min-h-screen flex">
+        <aside id="appSidebar" class="fixed inset-y-0 left-0 z-50 w-64 bg-white border-r border-stone-200/80 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-out">
+            <div class="h-16 px-6 flex items-center justify-between border-b border-stone-100">
+                <a href="/" class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-stone-900 text-white flex items-center justify-center shadow-sm">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/></svg>
+                    </div>
+                    <div>
+                        <span class="font-bold text-stone-900 tracking-tight text-base block leading-none">Atelier Rasa</span>
+                        <span class="text-[11px] font-medium text-stone-400">Culinary Suite</span>
+                    </div>
+                </a>
+                <button onclick="toggleSidebar()" class="lg:hidden p-1.5 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-100">✕</button>
+            </div>
+            <nav class="flex-1 px-4 py-6 space-y-1.5">
+                <p class="px-3 text-[11px] font-semibold uppercase tracking-wider text-stone-400 mb-3">Menu Utama</p>
+                <a id="navDashboardLink" href="/dashboard" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-stone-600 hover:bg-stone-100 hover:text-stone-900">Dashboard</a>
+                <a href="/categories-page" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-stone-600 hover:bg-stone-100 hover:text-stone-900">Categories</a>
+                <a href="/menus-page" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-stone-600 hover:bg-stone-100 hover:text-stone-900">Menu Catalog</a>
+                <a href="/recipes-page" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium bg-stone-900 text-white shadow-sm">Recipe Guide</a>
+            </nav>
+            <div class="p-4 border-t border-stone-100">
+                <div class="flex items-center gap-3 p-2.5 rounded-xl bg-stone-50 border border-stone-200/60">
+                    <div id="sidebarAvatar" class="w-9 h-9 rounded-full bg-amber-100 text-amber-800 font-bold text-sm flex items-center justify-center shrink-0">U</div>
+                    <div class="min-w-0 flex-1">
+                        <p id="sidebarUserName" class="text-sm font-semibold text-stone-900 truncate">User</p>
+                        <p id="sidebarUserRole" class="text-[11px] font-medium text-stone-500 uppercase tracking-wide">MEMBER</p>
+                    </div>
+                    <button onclick="logout()" title="Logout" class="p-2 rounded-lg text-stone-400 hover:text-rose-600 hover:bg-rose-50 transition-colors">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <div class="flex-1 lg:pl-64 flex flex-col min-w-0">
+            <header class="sticky top-0 z-30 h-16 bg-white/85 backdrop-blur-md border-b border-stone-200/80 px-4 sm:px-8 flex items-center justify-between gap-4">
+                <div class="flex items-center gap-3 min-w-0">
+                    <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-xl border border-stone-200 text-stone-600 hover:bg-stone-100">☰</button>
+                    <h2 class="text-base sm:text-lg font-bold text-stone-900 truncate">Katalog Resep</h2>
+                </div>
+                <div class="flex items-center gap-2.5">
+                    <button id="serverStatusBtn" onclick="openApiModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-stone-100 text-stone-600 text-xs font-semibold">Checking...</button>
+                    <button onclick="logout()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium text-stone-600 hover:text-rose-600 hover:bg-rose-50 border border-stone-200">Keluar</button>
+                </div>
+            </header>
+
+            <main class="flex-1 p-4 sm:p-8 max-w-7xl w-full mx-auto space-y-6 animate-fade-up">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white rounded-3xl border border-stone-200/80 p-6 shadow-xs">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-widest text-amber-700">Culinary Playbook</span>
+                        <h1 class="mt-1 text-2xl font-extrabold text-stone-900 tracking-tight">Katalog Resep & Cara Memasak</h1>
+                        <p class="mt-1 text-sm text-stone-500">Jelajahi rincian bahan dan panduan langkah memasak untuk setiap sajian restoran.</p>
+                    </div>
+                    <button onclick="openAddModal()" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-stone-900 hover:bg-amber-700 text-white text-sm font-semibold shadow-xs transition-all duration-300 shrink-0">
+                        <span>+ Tambah Resep</span>
+                    </button>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-stone-200/80 p-4 shadow-xs flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+                    <input id="searchInput" type="text" oninput="renderRecipes()" placeholder="Cari resep berdasarkan menu atau bahan..."
+                           class="w-full max-w-md px-4 py-2.5 rounded-xl bg-stone-50 border border-stone-200 text-sm outline-none focus:bg-white focus:border-amber-600">
+                    <p class="text-xs font-medium text-stone-500">Menampilkan <strong id="recipeCount" class="text-stone-900">0</strong> resep</p>
+                </div>
+
+                <div id="recipeGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Detail Modal -->
+    <div id="detailModal" class="hidden fixed inset-0 z-50 bg-stone-900/45 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="modal-enter bg-white rounded-3xl border border-stone-200 w-full max-w-2xl overflow-hidden shadow-2xl max-h-[90vh] flex flex-col">
+            <div class="relative aspect-[16/9] bg-stone-100 shrink-0">
+                <img id="detailImage" src="" alt="" class="w-full h-full object-cover">
+                <button onclick="closeDetailModal()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/90 text-stone-700 flex items-center justify-center shadow-sm">✕</button>
+                <div class="absolute inset-x-0 bottom-0 p-5 bg-gradient-to-t from-stone-950/80 via-stone-950/30 to-transparent">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-amber-200">Panduan Dapur</span>
+                    <h2 id="detailTitle" class="text-2xl font-extrabold text-white">Nama Menu</h2>
+                </div>
+            </div>
+            <div class="p-6 sm:p-8 overflow-y-auto space-y-6">
+                <div>
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-stone-400 mb-3">Bahan-Bahan</h3>
+                    <div id="detailIngredients" class="flex flex-wrap gap-2"></div>
+                </div>
+                <div>
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-stone-400 mb-2">Instruksi Memasak</h3>
+                    <div id="detailInstructions" class="p-4 rounded-2xl bg-stone-50 border border-stone-200/70 text-sm text-stone-700 leading-relaxed whitespace-pre-line"></div>
+                </div>
+            </div>
+            <div class="px-6 py-4 bg-stone-50 border-t border-stone-200/70 flex items-center justify-end gap-2.5 shrink-0">
+                <button id="detailEditBtn" class="px-4 py-2 rounded-xl bg-white border border-stone-200 text-stone-800 text-xs font-semibold">Edit Resep</button>
+                <button onclick="closeDetailModal()" class="px-5 py-2 rounded-xl bg-stone-900 text-white text-xs font-semibold">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Modal -->
+    <div id="recipeModal" class="hidden fixed inset-0 z-50 bg-stone-900/45 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="modal-enter bg-white rounded-3xl border border-stone-200 w-full max-w-lg p-6 sm:p-8 shadow-xl max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-6">
+                <h2 id="modalTitle" class="text-xl font-bold text-stone-900">Tambah Resep</h2>
+                <button onclick="closeModal()" class="p-1.5 rounded-lg text-stone-400 hover:text-stone-700">✕</button>
+            </div>
+            <form id="recipeForm" class="space-y-4">
+                <div>
+                    <label for="recipeMenu" class="block text-sm font-semibold text-stone-700 mb-1.5">Pilih Menu</label>
+                    <select id="recipeMenu" required class="w-full px-4 py-2.5 rounded-xl bg-stone-50 border border-stone-200 text-sm outline-none"></select>
+                </div>
+                <div>
+                    <label for="recipeIngredients" class="block text-sm font-semibold text-stone-700 mb-1.5">Bahan-bahan</label>
+                    <textarea id="recipeIngredients" rows="3" required class="w-full px-4 py-2.5 rounded-xl bg-stone-50 border border-stone-200 text-sm outline-none"></textarea>
+                </div>
+                <div>
+                    <label for="recipeInstructions" class="block text-sm font-semibold text-stone-700 mb-1.5">Langkah Memasak</label>
+                    <textarea id="recipeInstructions" rows="4" required class="w-full px-4 py-2.5 rounded-xl bg-stone-50 border border-stone-200 text-sm outline-none"></textarea>
+                </div>
+                <div class="flex justify-end gap-2.5 pt-2">
+                    <button type="button" onclick="closeModal()" class="px-4 py-2.5 rounded-xl bg-stone-100 text-stone-700 text-sm font-semibold">Batal</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-stone-900 hover:bg-amber-700 text-white text-sm font-semibold">Simpan Resep</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="/js/config.js"></script>
+    <script src="/js/app.js"></script>
+    <script>
+        checkServerHealth('serverStatusBtn');
+        const uName = localStorage.getItem('user_name') || 'User';
+        const uRole = (localStorage.getItem('role') || 'user').toUpperCase();
+        document.getElementById('sidebarUserName').textContent = uName;
+        document.getElementById('sidebarUserRole').textContent = uRole;
+        document.getElementById('sidebarAvatar').textContent = uName.charAt(0).toUpperCase();
+        if (uRole !== 'ADMIN') document.getElementById('navDashboardLink').setAttribute('href', '/dashboard-user');
+
+        let editId = null;
+        let recipesData = [];
+        let menusMap = {};
+
+        Promise.all([
+            apiFetch('/project/menus').then(r => r.data).catch(() => []),
+            apiFetch('/project/recipes').then(r => r.data).catch(() => [])
+        ]).then(([menus, recipes]) => {
+            if (Array.isArray(menus)) {
+                menus.forEach(m => { menusMap[m.id] = m; });
+                document.getElementById('recipeMenu').innerHTML = menus.map(m => `<option value="${m.id}">${m.name}</option>`).join('');
+            }
+            recipesData = Array.isArray(recipes) ? recipes : [];
+            renderRecipes();
+        });
+
+        function loadRecipes() {
+            apiFetch('/project/recipes')
+                .then(({ data }) => {
+                    recipesData = Array.isArray(data) ? data : [];
+                    renderRecipes();
+                })
+                .catch(() => showToast('Gagal memuat daftar resep.', 'error'));
+        }
+
+        function renderRecipes() {
+            const query = (document.getElementById('searchInput').value || '').toLowerCase();
+            const filtered = recipesData.filter(item => {
+                const menuName = item.menu ? item.menu.name : (menusMap[item.menu_id]?.name || '');
+                return menuName.toLowerCase().includes(query) || (item.ingredients || '').toLowerCase().includes(query) || (item.instructions || '').toLowerCase().includes(query);
+            });
+            document.getElementById('recipeCount').textContent = filtered.length;
+            const grid = document.getElementById('recipeGrid');
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '<div class="col-span-full bg-white rounded-3xl border border-stone-200/80 p-12 text-center text-sm text-stone-500">Resep tidak ditemukan.</div>';
+                return;
+            }
+
+            grid.innerHTML = filtered.map(item => {
+                const linkedMenu = item.menu || menusMap[item.menu_id] || {};
+                const menuName = linkedMenu.name || 'Menu #' + item.menu_id;
+                const menuImage = linkedMenu.image || 'Nasi-Goreng-Spesial.jpg';
+                const ingredientsCount = (item.ingredients || '').split(',').filter(s => s.trim()).length;
+
+                return `
+                <article class="group bg-white rounded-3xl border border-stone-200/80 overflow-hidden shadow-xs hover:shadow-lg hover:shadow-stone-200/60 hover:-translate-y-0.5 transition-all duration-300 flex flex-col">
+                    <div onclick="openDetailModal(${item.id})" class="relative aspect-[4/3] bg-stone-100 overflow-hidden cursor-pointer">
+                        <img src="/images/${menuImage}" alt="${menuName}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out">
+                        <span class="absolute top-3.5 left-3.5 px-3 py-1 rounded-full bg-white/90 backdrop-blur-sm text-stone-900 text-[11px] font-bold shadow-xs">${ingredientsCount} Bahan Utama</span>
+                        <div class="absolute top-3.5 right-3.5 flex gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity duration-200" onclick="event.stopPropagation()">
+                            <button onclick="editRecipe(${item.id})" class="px-2.5 py-1 rounded-full bg-white/90 text-stone-700 hover:text-amber-700 text-[11px] font-semibold shadow-xs">Edit</button>
+                            <button onclick="deleteRecipe(${item.id})" class="px-2.5 py-1 rounded-full bg-white/90 text-stone-700 hover:text-rose-600 text-[11px] font-semibold shadow-xs">Hapus</button>
+                        </div>
+                    </div>
+                    <div class="p-5 flex-1 flex flex-col justify-between">
+                        <div>
+                            <h3 onclick="openDetailModal(${item.id})" class="text-lg font-bold text-stone-900 group-hover:text-amber-700 transition-colors cursor-pointer">${menuName}</h3>
+                            <p class="mt-2 text-xs text-stone-500 line-clamp-2"><strong class="text-stone-700">Bahan:</strong> ${item.ingredients || '-'}</p>
+                            <p class="mt-1 text-xs text-stone-400 line-clamp-2">${item.instructions || '-'}</p>
+                        </div>
+                        <div class="mt-5 pt-4 border-t border-stone-100 flex items-center justify-between">
+                            <span class="text-xs font-medium text-stone-400">Resep #${item.id}</span>
+                            <button onclick="openDetailModal(${item.id})" class="px-4 py-2 rounded-xl bg-stone-900 hover:bg-amber-700 text-white text-xs font-semibold">Buka Resep</button>
+                        </div>
+                    </div>
+                </article>
+                `;
+            }).join('');
+        }
+
+        function openDetailModal(id) {
+            const item = recipesData.find(r => r.id === id);
+            if (!item) return;
+            const linkedMenu = item.menu || menusMap[item.menu_id] || {};
+            document.getElementById('detailImage').src = '/images/' + (linkedMenu.image || 'Nasi-Goreng-Spesial.jpg');
+            document.getElementById('detailTitle').textContent = linkedMenu.name || ('Menu #' + item.menu_id);
+            const ingredientsList = (item.ingredients || '').split(',').map(s => s.trim()).filter(Boolean);
+            document.getElementById('detailIngredients').innerHTML = ingredientsList.length
+                ? ingredientsList.map(ing => `<span class="px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200/70 text-amber-900 text-xs font-semibold">${ing}</span>`).join('')
+                : '<span class="text-xs text-stone-400">Tidak ada bahan tercatat.</span>';
+            document.getElementById('detailInstructions').textContent = item.instructions || '-';
+            document.getElementById('detailEditBtn').onclick = () => { closeDetailModal(); editRecipe(item.id); };
+            document.getElementById('detailModal').classList.remove('hidden');
+        }
+        function closeDetailModal() { document.getElementById('detailModal').classList.add('hidden'); }
+        function openAddModal() {
+            editId = null;
+            document.getElementById('modalTitle').textContent = 'Tambah Resep';
+            document.getElementById('recipeMenu').selectedIndex = 0;
+            document.getElementById('recipeIngredients').value = '';
+            document.getElementById('recipeInstructions').value = '';
+            document.getElementById('recipeModal').classList.remove('hidden');
+        }
+        function closeModal() { document.getElementById('recipeModal').classList.add('hidden'); }
+        function editRecipe(id) {
+            const item = recipesData.find(r => r.id === id);
+            if (!item) return;
+            editId = id;
+            document.getElementById('modalTitle').textContent = 'Edit Resep';
+            document.getElementById('recipeMenu').value = item.menu_id;
+            document.getElementById('recipeIngredients').value = item.ingredients || '';
+            document.getElementById('recipeInstructions').value = item.instructions || '';
+            document.getElementById('recipeModal').classList.remove('hidden');
+        }
+
+        document.getElementById('recipeForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const payload = {
+                menu_id: document.getElementById('recipeMenu').value,
+                ingredients: document.getElementById('recipeIngredients').value,
+                instructions: document.getElementById('recipeInstructions').value
+            };
+            const path = editId == null ? '/project/recipes' : '/project/recipes/' + editId;
+            const method = editId == null ? 'POST' : 'PUT';
+
+            apiFetch(path, { method, body: JSON.stringify(payload) })
+                .then(() => {
+                    showToast(editId == null ? 'Resep berhasil ditambahkan!' : 'Resep diperbarui!', 'success');
+                    closeModal();
+                    loadRecipes();
+                })
+                .catch(() => showToast('Gagal menyimpan resep.', 'error'));
+        });
+
+        function deleteRecipe(id) {
+            if (!confirm('Yakin ingin menghapus resep ini?')) return;
+            apiFetch('/project/recipes/' + id, { method: 'DELETE' })
+                .then(() => {
+                    showToast('Resep berhasil dihapus.', 'success');
+                    loadRecipes();
+                })
+                .catch(() => showToast('Gagal menghapus resep.', 'error'));
+        }
+    </script>
+</body>
+</html>

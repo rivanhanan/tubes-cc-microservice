@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Categories — Atelier Rasa</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-up { animation: fadeUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        @keyframes toastIn { from { opacity: 0; transform: translateX(20px) scale(0.96); } to { opacity: 1; transform: translateX(0) scale(1); } }
+        .toast-enter { animation: toastIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        @keyframes modalIn { from { opacity: 0; transform: scale(0.96) translateY(8px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+        .modal-enter { animation: modalIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    </style>
+</head>
+<body class="bg-stone-50 text-stone-900 antialiased selection:bg-amber-100 selection:text-amber-900">
+    <script>
+        if (!localStorage.getItem('token')) window.location.href = '/login-page';
+    </script>
+
+    <div id="toast-container" class="fixed top-5 right-5 z-[100] flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+    <div id="sidebarBackdrop" onclick="toggleSidebar()" class="fixed inset-0 bg-stone-900/30 backdrop-blur-xs z-40 hidden lg:hidden transition-opacity"></div>
+
+    <div class="min-h-screen flex">
+        <aside id="appSidebar" class="fixed inset-y-0 left-0 z-50 w-64 bg-white border-r border-stone-200/80 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-out">
+            <div class="h-16 px-6 flex items-center justify-between border-b border-stone-100">
+                <a href="/" class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-stone-900 text-white flex items-center justify-center shadow-sm">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/></svg>
+                    </div>
+                    <div>
+                        <span class="font-bold text-stone-900 tracking-tight text-base block leading-none">Atelier Rasa</span>
+                        <span class="text-[11px] font-medium text-stone-400">Culinary Suite</span>
+                    </div>
+                </a>
+                <button onclick="toggleSidebar()" class="lg:hidden p-1.5 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-100">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <nav class="flex-1 px-4 py-6 space-y-1.5">
+                <p class="px-3 text-[11px] font-semibold uppercase tracking-wider text-stone-400 mb-3">Menu Utama</p>
+                <a id="navDashboardLink" href="/dashboard" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-stone-600 hover:bg-stone-100 hover:text-stone-900">Dashboard</a>
+                <a href="/categories-page" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium bg-stone-900 text-white shadow-sm">Categories</a>
+                <a href="/menus-page" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-stone-600 hover:bg-stone-100 hover:text-stone-900">Menu Catalog</a>
+                <a href="/recipes-page" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-stone-600 hover:bg-stone-100 hover:text-stone-900">Recipe Guide</a>
+            </nav>
+            <div class="p-4 border-t border-stone-100">
+                <div class="flex items-center gap-3 p-2.5 rounded-xl bg-stone-50 border border-stone-200/60">
+                    <div id="sidebarAvatar" class="w-9 h-9 rounded-full bg-amber-100 text-amber-800 font-bold text-sm flex items-center justify-center shrink-0">U</div>
+                    <div class="min-w-0 flex-1">
+                        <p id="sidebarUserName" class="text-sm font-semibold text-stone-900 truncate">User</p>
+                        <p id="sidebarUserRole" class="text-[11px] font-medium text-stone-500 uppercase tracking-wide">MEMBER</p>
+                    </div>
+                    <button onclick="logout()" title="Logout" class="p-2 rounded-lg text-stone-400 hover:text-rose-600 hover:bg-rose-50 transition-colors">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <div class="flex-1 lg:pl-64 flex flex-col min-w-0">
+            <header class="sticky top-0 z-30 h-16 bg-white/85 backdrop-blur-md border-b border-stone-200/80 px-4 sm:px-8 flex items-center justify-between gap-4">
+                <div class="flex items-center gap-3 min-w-0">
+                    <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-xl border border-stone-200 text-stone-600 hover:bg-stone-100">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                    </button>
+                    <h2 class="text-base sm:text-lg font-bold text-stone-900 truncate">Manajemen Kategori</h2>
+                </div>
+                <div class="flex items-center gap-2.5">
+                    <button id="serverStatusBtn" onclick="openApiModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-stone-100 text-stone-600 text-xs font-semibold">Checking...</button>
+                    <button onclick="logout()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium text-stone-600 hover:text-rose-600 hover:bg-rose-50 border border-stone-200">Keluar</button>
+                </div>
+            </header>
+
+            <main class="flex-1 p-4 sm:p-8 max-w-7xl w-full mx-auto space-y-6 animate-fade-up">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white rounded-3xl border border-stone-200/80 p-6 shadow-xs">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-widest text-amber-700">Klasifikasi Menu</span>
+                        <h1 class="mt-1 text-2xl font-extrabold text-stone-900 tracking-tight">Daftar Kategori</h1>
+                        <p class="mt-1 text-sm text-stone-500">Kelola kategori hidangan untuk memudahkan pengelompokan katalog menu.</p>
+                    </div>
+                    <button onclick="openAddModal()" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-stone-900 hover:bg-amber-700 text-white text-sm font-semibold shadow-xs transition-all duration-300 shrink-0">
+                        <span>+ Tambah Kategori</span>
+                    </button>
+                </div>
+
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <input id="searchInput" type="text" oninput="renderCategories()" placeholder="Cari kategori..."
+                           class="w-full sm:max-w-xs px-4 py-2.5 rounded-xl bg-white border border-stone-200 text-sm text-stone-900 outline-none focus:border-amber-600">
+                    <p class="text-xs font-medium text-stone-500">Total: <span id="categoryCount" class="font-bold text-stone-900">0</span> kategori</p>
+                </div>
+
+                <div id="categoryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div id="categoryModal" class="hidden fixed inset-0 z-50 bg-stone-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="modal-enter bg-white rounded-3xl border border-stone-200 w-full max-w-md p-6 sm:p-8 shadow-xl">
+            <div class="flex items-center justify-between mb-6">
+                <h2 id="modalTitle" class="text-xl font-bold text-stone-900">Tambah Kategori</h2>
+                <button onclick="closeModal()" class="p-1.5 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-100">✕</button>
+            </div>
+            <form id="categoryForm" class="space-y-4">
+                <div>
+                    <label for="categoryName" class="block text-sm font-semibold text-stone-700 mb-1.5">Nama Kategori</label>
+                    <input id="categoryName" type="text" required class="w-full px-4 py-2.5 rounded-xl bg-stone-50 border border-stone-200 text-sm outline-none focus:bg-white focus:border-amber-600">
+                </div>
+                <div>
+                    <label for="categoryDescription" class="block text-sm font-semibold text-stone-700 mb-1.5">Deskripsi</label>
+                    <textarea id="categoryDescription" rows="3" class="w-full px-4 py-2.5 rounded-xl bg-stone-50 border border-stone-200 text-sm outline-none focus:bg-white focus:border-amber-600"></textarea>
+                </div>
+                <div class="flex justify-end gap-2.5 pt-2">
+                    <button type="button" onclick="closeModal()" class="px-4 py-2.5 rounded-xl bg-stone-100 text-stone-700 text-sm font-semibold">Batal</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-stone-900 hover:bg-amber-700 text-white text-sm font-semibold">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="/js/config.js"></script>
+    <script src="/js/app.js"></script>
+    <script>
+        checkServerHealth('serverStatusBtn');
+        const uName = localStorage.getItem('user_name') || 'User';
+        const uRole = (localStorage.getItem('role') || 'user').toUpperCase();
+        document.getElementById('sidebarUserName').textContent = uName;
+        document.getElementById('sidebarUserRole').textContent = uRole;
+        document.getElementById('sidebarAvatar').textContent = uName.charAt(0).toUpperCase();
+        if (uRole !== 'ADMIN') document.getElementById('navDashboardLink').setAttribute('href', '/dashboard-user');
+
+        let editId = null;
+        let categoriesData = [];
+        loadCategories();
+
+        function loadCategories() {
+            apiFetch('/project/categories')
+                .then(({ data }) => {
+                    categoriesData = Array.isArray(data) ? data : [];
+                    renderCategories();
+                })
+                .catch(() => showToast('Gagal memuat data kategori.', 'error'));
+        }
+
+        function renderCategories() {
+            const query = (document.getElementById('searchInput').value || '').toLowerCase();
+            const filtered = categoriesData.filter(c =>
+                (c.name || '').toLowerCase().includes(query) || (c.description || '').toLowerCase().includes(query)
+            );
+            document.getElementById('categoryCount').textContent = filtered.length;
+            const grid = document.getElementById('categoryGrid');
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '<div class="col-span-full bg-white rounded-2xl border border-stone-200/80 p-10 text-center text-sm text-stone-500">Kategori tidak ditemukan.</div>';
+                return;
+            }
+
+            grid.innerHTML = filtered.map(item => `
+                <div class="group bg-white rounded-2xl border border-stone-200/80 p-6 shadow-xs hover:shadow-md hover:border-amber-300/80 transition-all duration-300 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-start justify-between gap-3">
+                            <span class="px-3 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200/70 text-xs font-semibold">#${item.id}</span>
+                            <div class="flex items-center gap-1">
+                                <button onclick="editCategory(${item.id})" class="p-2 rounded-lg text-stone-400 hover:text-amber-700 hover:bg-amber-50">Edit</button>
+                                <button onclick="deleteCategory(${item.id})" class="p-2 rounded-lg text-stone-400 hover:text-rose-600 hover:bg-rose-50">Hapus</button>
+                            </div>
+                        </div>
+                        <h3 class="mt-4 text-lg font-bold text-stone-900">${item.name}</h3>
+                        <p class="mt-1.5 text-sm text-stone-500">${item.description || 'Tidak ada deskripsi.'}</p>
+                    </div>
+                    <div class="mt-5 pt-4 border-t border-stone-100 flex items-center justify-between text-xs text-stone-400">
+                        <span>Kategori Aktif</span>
+                        <a href="/menus-page" class="font-semibold text-amber-700">Lihat Menu →</a>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function openAddModal() {
+            editId = null;
+            document.getElementById('modalTitle').textContent = 'Tambah Kategori';
+            document.getElementById('categoryName').value = '';
+            document.getElementById('categoryDescription').value = '';
+            document.getElementById('categoryModal').classList.remove('hidden');
+        }
+        function closeModal() { document.getElementById('categoryModal').classList.add('hidden'); }
+        function editCategory(id) {
+            const item = categoriesData.find(c => c.id === id);
+            if (!item) return;
+            editId = id;
+            document.getElementById('modalTitle').textContent = 'Edit Kategori';
+            document.getElementById('categoryName').value = item.name || '';
+            document.getElementById('categoryDescription').value = item.description || '';
+            document.getElementById('categoryModal').classList.remove('hidden');
+        }
+
+        document.getElementById('categoryForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const payload = {
+                name: document.getElementById('categoryName').value,
+                description: document.getElementById('categoryDescription').value
+            };
+            const path = editId == null ? '/project/categories' : '/project/categories/' + editId;
+            const method = editId == null ? 'POST' : 'PUT';
+
+            apiFetch(path, { method, body: JSON.stringify(payload) })
+                .then(() => {
+                    showToast(editId == null ? 'Kategori berhasil ditambahkan!' : 'Kategori diperbarui!', 'success');
+                    closeModal();
+                    loadCategories();
+                })
+                .catch(() => showToast('Gagal menyimpan kategori.', 'error'));
+        });
+
+        function deleteCategory(id) {
+            if (!confirm('Hapus kategori ini?')) return;
+            apiFetch('/project/categories/' + id, { method: 'DELETE' })
+                .then(() => {
+                    showToast('Kategori dihapus.', 'success');
+                    loadCategories();
+                })
+                .catch(() => showToast('Gagal menghapus kategori.', 'error'));
+        }
+    </script>
+</body>
+</html>

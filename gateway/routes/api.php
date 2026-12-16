@@ -8,7 +8,37 @@ $normalizeUrl = fn (string $url): string => str_starts_with($url, 'http://') || 
     ? rtrim($url, '/')
     : 'http://' . rtrim($url, '/');
 
+$authUrl = $normalizeUrl(env('AUTH_SERVICE_URL', 'http://auth-service:8000'));
 $projectUrl = $normalizeUrl(env('PROJECT_SERVICE_URL', 'http://project-service:8000'));
+
+/*
+|--------------------------------------------------------------------------
+| HEALTH CHECK
+|--------------------------------------------------------------------------
+*/
+
+Route::get('/health', function () {
+    return response()->json([
+        'service' => 'Gateway API',
+        'status' => 'ok',
+    ]);
+});
+
+/*
+|--------------------------------------------------------------------------
+| AUTH SERVICE
+|--------------------------------------------------------------------------
+*/
+
+Route::post('/login', function (Request $request) use ($authUrl) {
+    $response = Http::acceptJson()->post("$authUrl/api/login", $request->all());
+    return response()->json($response->json(), $response->status());
+});
+
+Route::post('/register', function (Request $request) use ($authUrl) {
+    $response = Http::acceptJson()->post("$authUrl/api/register", $request->all());
+    return response()->json($response->json(), $response->status());
+});
 
 /*
 |--------------------------------------------------------------------------
@@ -18,6 +48,22 @@ $projectUrl = $normalizeUrl(env('PROJECT_SERVICE_URL', 'http://project-service:8
 
 Route::get('/project/categories', function () use ($projectUrl) {
     return Http::get("$projectUrl/api/categories")->json();
+});
+
+Route::post('/project/categories', function (Request $request) use ($projectUrl) {
+    return Http::acceptJson()
+        ->post("$projectUrl/api/categories", $request->all())
+        ->json();
+});
+
+Route::put('/project/categories/{id}', function (Request $request, $id) use ($projectUrl) {
+    return Http::acceptJson()
+        ->put("$projectUrl/api/categories/$id", $request->all())
+        ->json();
+});
+
+Route::delete('/project/categories/{id}', function ($id) use ($projectUrl) {
+    return Http::delete("$projectUrl/api/categories/$id")->json();
 });
 
 /*
