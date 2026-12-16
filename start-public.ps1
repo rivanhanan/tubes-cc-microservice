@@ -16,4 +16,4 @@ if ($ngrokCmd) {
 
 Write-Host "2. Membuka tunnel permanen ke https://gracie-lacunose-jon.ngrok-free.dev ..." -ForegroundColor Green
 Write-Host "   Jangan tutup jendela ini selama website Vercel digunakan." -ForegroundColor Yellow
-& $ngrokExe http 8000 --url=gracie-lacunose-jon.ngrok-free.dev
+& $ngrokExe http --domain=gracie-lacunose-jon.ngrok-free.dev 8000
