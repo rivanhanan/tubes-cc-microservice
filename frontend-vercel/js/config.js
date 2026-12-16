@@ -1,4 +1,4 @@
-// URL Tunnel aktif ke Docker Gateway Anda (bisa diubah kapan saja lewat tombol "Server" di web atau ?api=...)
+// URL permanen backend Docker Anda (ngrok static domain)
 window.ATELIER_CONFIG = {
-    API_URL: 'https://mother-largely-giants-organizer.trycloudflare.com'
+    API_URL: 'https://gracie-lacunose-jon.ngrok-free.dev'
 };
